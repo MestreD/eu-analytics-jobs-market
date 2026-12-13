@@ -232,3 +232,4 @@ llaves/
 target/
 dbt_packages/
 logs/
+venv/
