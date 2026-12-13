@@ -1,0 +1,31 @@
+priority,pattern,role_family
+1,analytics engineer,analytics_engineer
+2,analytics developer,analytics_engineer
+3,dbt,analytics_engineer
+4,data modeler,analytics_engineer
+5,data modeller,analytics_engineer
+6,data scientist,data_scientist
+7,machine learning,data_scientist
+8,ml engineer,data_scientist
+9,data engineer,data_engineer
+10,data platform,data_engineer
+11,etl developer,data_engineer
+12,bi engineer,bi_developer
+13,bi developer,bi_developer
+14,business intelligence engineer,bi_developer
+15,business intelligence developer,bi_developer
+16,data warehouse,bi_developer
+17,power bi,bi_developer
+18,tableau,bi_developer
+19,looker,bi_developer
+20,report developer,bi_developer
+21,risk analyst,risk_analyst
+22,credit risk,risk_analyst
+23,product analyst,product_analyst
+24,data analyst,data_analyst
+25,bi analyst,data_analyst
+26,business intelligence analyst,data_analyst
+27,insights analyst,data_analyst
+28,reporting analyst,data_analyst
+29,analytics consultant,data_analyst
+30,analyst,data_analyst

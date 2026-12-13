@@ -21,3 +21,7 @@ models:
       +materialized: view
     marts:
       +materialized: table
+
+seeds:
+  eu_analytics_jobs_market:
+    +quote_columns: false

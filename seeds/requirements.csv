@@ -1,0 +1,41 @@
+requirement,requirement_group,pattern,in_job_filter
+dbt,transformation,dbt\b,true
+SQL,sql,sql\b,true
+data modelling,modelling,data model,true
+data modelling,modelling,dimensional model,true
+data modelling,modelling,kimball,true
+data modelling,modelling,star schema,true
+data modelling,modelling,modelado de datos,true
+semantic layer,modelling,semantic layer,true
+Snowflake,warehouse,snowflake,true
+BigQuery,warehouse,bigquery,true
+Redshift,warehouse,redshift,true
+Databricks,warehouse,databricks,true
+ClickHouse,warehouse,clickhouse,true
+DuckDB,warehouse,duckdb,true
+PostgreSQL,warehouse,postgres,true
+Airflow,orchestration,airflow,true
+Dagster,orchestration,dagster,true
+Prefect,orchestration,prefect\b,true
+Python,programming,python\b,true
+Tableau,bi_tool,tableau,true
+Looker,bi_tool,looker,true
+Looker,bi_tool,lookml,true
+Power BI,bi_tool,power bi,true
+Qlik,bi_tool,qlik\b,true
+Spark,big_data,spark\b,false
+Kafka,big_data,kafka\b,false
+AWS,cloud,aws\b,false
+GCP,cloud,gcp\b,false
+GCP,cloud,google cloud,false
+Azure,cloud,azure\b,false
+Git,engineering_practice,git\b,false
+Git,engineering_practice,github,false
+CI/CD,engineering_practice,ci/cd,false
+Docker,engineering_practice,docker\b,false
+Terraform,engineering_practice,terraform,false
+Data quality,engineering_practice,data quality,false
+Excel,analysis,excel\b,false
+Statistics,analysis,statistics\b,false
+A/B testing,analysis,a/b test,false
+Machine learning,data_science,machine learning,false

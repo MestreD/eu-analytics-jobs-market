@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: int_jobs_unioned
+    description: "Himalayas and LinkedIn jobs with common columns, role family, open-to-Spain flag and salary in EUR per year. One row per job and load day."
+    columns:
+      - name: job_day_id
+        data_tests: [unique, not_null]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['himalayas', 'linkedin']
+      - name: role_family
+        description: "From the job title, using seeds/role_family_patterns.csv; 'other' when nothing matches."
+        data_tests: [not_null]
+      - name: is_open_to_spain
+        description: "Remote job that accepts people living in Spain. Null when the source does not say (LinkedIn)."
+      - name: salary_eur_annual
+        description: "Midpoint of the published salary in EUR per year. Null when not published or not believable (outside 15k to 400k)."
+
+  - name: int_job_requirements
+    description: "Requirements (seeds/requirements.csv) found in each job description."
+    columns:
+      - name: job_day_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_jobs_unioned')
+                field: job_day_id
+      - name: requirement
+        data_tests: [not_null]

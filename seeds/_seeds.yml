@@ -1,0 +1,26 @@
+version: 2
+
+seeds:
+  - name: requirements
+    description: "Skills searched in job descriptions. Rows with in_job_filter = true are the full skill list of the private job filter; the rest were added to spot other skills the market asks for. pattern is a lowercase regular expression that must start at a word start; a trailing \\b makes it a whole word (so sql does not match sqlalchemy and excel does not match excellent)."
+    config:
+      column_types: {requirement: string, requirement_group: string, pattern: string, in_job_filter: boolean}
+    columns:
+      - name: pattern
+        data_tests: [unique, not_null]
+
+  - name: exchange_rates
+    description: "Approximate EUR value of one unit of each currency, only to compare salaries. Update once a year."
+    config:
+      column_types: {currency: string, eur_per_unit: float64}
+    columns:
+      - name: currency
+        data_tests: [unique, not_null]
+
+  - name: role_family_patterns
+    description: "Title patterns (matched from a word start) that map a job to a role family. The lowest priority that matches wins, so specific titles go first."
+    config:
+      column_types: {priority: int64, pattern: string, role_family: string}
+    columns:
+      - name: priority
+        data_tests: [unique, not_null]

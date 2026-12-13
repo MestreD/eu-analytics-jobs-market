@@ -236,3 +236,5 @@ dbt_packages/
 logs/
 # virtual environment
 venv/
+# dbt user id file
+.user.yml
