@@ -31,3 +31,9 @@ models:
                 field: job_day_id
       - name: requirement
         data_tests: [not_null]
+
+  - name: int_jobs_latest
+    description: "One row per job and source (latest load day), data roles only. Base for the marts."
+    columns:
+      - name: job_day_id
+        data_tests: [unique, not_null]

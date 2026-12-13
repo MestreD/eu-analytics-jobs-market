@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: fct_jobs_weekly
+    description: "New data jobs per ISO week of publication, source and role family. Non-data roles (role_family other) are excluded. These aggregates are the only data meant to be published."
+    columns:
+      - name: week_start
+        data_tests: [not_null]
+      - name: jobs
+        data_tests: [not_null]
+      - name: median_salary_eur
+        description: "Median of believable published salaries, EUR per year. Null when no job in the group publishes one."
+
+  - name: fct_requirements_weekly
+    description: "How many new data jobs ask for each requirement, per ISO week, source and role family. share_of_jobs is over jobs with a description."
+    columns:
+      - name: requirement
+        data_tests: [not_null]
+      - name: share_of_jobs
+        description: "Between 0 and 1."
+
+  - name: fct_role_families
+    description: "Role family comparison over the last 90 days: volume, remote jobs open to Spain, seniority, salary quartiles (EUR per year) and the 8 most frequent requirements. Small groups (check jobs_with_salary) are not reliable."
+    columns:
+      - name: role_family
+        data_tests: [not_null]
