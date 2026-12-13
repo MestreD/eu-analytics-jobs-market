@@ -1,0 +1,32 @@
+# Qué buscar cada día en Himalayas.
+# Solo ofertas remotas que se pueden hacer desde España
+# (incluye las abiertas a todo el mundo).
+# El número de al lado: ofertas abiertas el 13 dic 2026.
+
+himalayas:
+  pais: ES
+  paginas_maximas: 40   # 20 ofertas por página; 40 cubre hasta "data engineer"
+  palabras:
+    # Núcleo: lo que buscas
+    - analytics engineer              # 139
+    - BI developer                    # 32
+    - business intelligence engineer  # 37
+    - data warehouse                  # 52
+    - data analyst                    # 344
+    - senior data analyst             # 67
+    - product analyst                 # 60
+    # Herramientas que quieres medir
+    - dbt                             # 74
+    - snowflake                       # 88
+    - bigquery                        # 65
+    - tableau                         # 62
+    # De tu CV base
+    - airflow                         # 73
+    - power bi                        # 108
+    - looker                          # 47
+    - risk analyst                    # 52
+    - credit risk                     # 16
+    # Puestos vecinos: ¿pagan más o tienen más remoto?
+    - data engineer                   # 715
+    - data platform engineer          # 148
+    - analytics consultant            # 60
