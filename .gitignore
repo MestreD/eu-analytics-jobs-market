@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# datos en bruto: nunca se suben
+data/
+# claves
+secretos.txt
+llaves/
+# lo que genera dbt al ejecutarse
+target/
+dbt_packages/
+logs/
