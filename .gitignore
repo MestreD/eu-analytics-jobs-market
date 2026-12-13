@@ -223,13 +223,16 @@ __marimo__/
 .streamlit/secrets.toml
 
 
-# datos en bruto: nunca se suben
+# raw data: never committed
 data/
-# claves
+# secrets
+.env
 secretos.txt
+credentials/
 llaves/
-# lo que genera dbt al ejecutarse
+# dbt build output
 target/
 dbt_packages/
 logs/
+# virtual environment
 venv/
