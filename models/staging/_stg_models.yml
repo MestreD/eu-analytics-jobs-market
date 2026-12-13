@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_himalayas__jobs
+    description: "Himalayas remote job ads, one row per job and load day, deduplicated across keyword searches. Salaries are as published (not converted)."
+    columns:
+      - name: job_day_id
+        description: job_id + load_date, the grain of the model.
+        data_tests: [unique, not_null]
+      - name: job_id
+        description: Himalayas guid (job URL).
+        data_tests: [not_null]
+      - name: load_date
+        data_tests: [not_null]
+      - name: job_title
+        data_tests: [not_null]
+      - name: company_name
+        data_tests: [not_null]
+      - name: employment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Full Time', 'Part Time', 'Contractor', 'Temporary', 'Intern', 'Other']
+              config:
+                severity: warn
+      - name: salary_period
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['annual', 'monthly', 'weekly', 'daily', 'hourly']
+              config:
+                severity: warn
+      - name: matched_keywords
+        description: Keyword searches (config/searches.yml) that returned this job that day.
+
+  - name: stg_linkedin__jobs
+    description: "LinkedIn job-alert ads from the private job-search system, one row per job and load day. Private: only aggregates may be published."
+    columns:
+      - name: job_day_id
+        data_tests: [unique, not_null]
+      - name: job_id
+        description: LinkedIn job number.
+        data_tests: [not_null]
+      - name: load_date
+        data_tests: [not_null]
+      - name: job_title
+        data_tests: [not_null]
+      - name: first_seen_date
+        description: Date of the first alert email that included the job.
+      - name: has_description
+        description: True when the full ad text was found (needed to read requirements).

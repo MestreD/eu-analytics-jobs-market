@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw job ads as loaded by load.py, one row per ad per load day.
+    database: mercado-ae
+    schema: raw
+    tables:
+      - name: himalayas_jobs
+        description: Himalayas API search results (public remote jobs). raw_json holds the ad as returned.
+        config:
+          loaded_at_field: loaded_at
+          freshness:
+            warn_after: {count: 2, period: day}
+            error_after: {count: 4, period: day}
+      - name: linkedin_jobs
+        description: LinkedIn job-alert ads from the private job-search database. Private data.
+        config:
+          loaded_at_field: loaded_at
+          freshness:
+            warn_after: {count: 2, period: day}
+            error_after: {count: 4, period: day}

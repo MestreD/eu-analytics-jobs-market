@@ -1,0 +1,25 @@
+# dbt connection settings. No secrets here: the service-account key lives in
+# credentials/ (git-ignored). Run dbt from the repo root so the path resolves.
+eu_analytics_jobs_market:
+  target: dev
+  outputs:
+    dev:  # personal sandbox
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('DBT_KEYFILE', 'credentials/cargador.json') }}"
+      project: mercado-ae
+      dataset: dbt_dev
+      location: EU
+      threads: 4
+      job_execution_timeout_seconds: 300
+      priority: interactive
+    prod:  # tables used by the daily run and the published results
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('DBT_KEYFILE', 'credentials/cargador.json') }}"
+      project: mercado-ae
+      dataset: analytics
+      location: EU
+      threads: 4
+      job_execution_timeout_seconds: 300
+      priority: interactive
