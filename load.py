@@ -28,7 +28,7 @@ RAW_DIR = REPO_ROOT / "data" / "raw"
 CREDENTIALS_FILE = REPO_ROOT / "credentials" / "cargador.json"
 DATASET = "raw"
 LOCATION = "EU"
-SOURCES = ["himalayas"]
+SOURCES = ["himalayas", "linkedin"]
 
 
 def read_rows(source, load_date):
