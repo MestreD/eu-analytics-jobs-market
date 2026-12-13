@@ -1,5 +1,5 @@
--- How often each requirement appears in new data jobs, per publication
--- week, source and role family. Share is over jobs with a description.
+-- how often each skill shows up, per week and role family
+-- share is over jobs that have a description
 
 with jobs as (
 

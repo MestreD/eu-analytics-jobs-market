@@ -1,19 +1,13 @@
-"""Load one day of raw extract files into BigQuery.
+"""Load a day of raw JSON files into BigQuery (raw.{source}_jobs).
 
-Reads the JSON files that an extract script saved under
-data/raw/{source}/{YYYY-MM-DD}/ and loads every job ad as one row into the
-table raw.{source}_jobs. Each job is kept as untouched JSON text in the
-column raw_json: parsing and cleaning happen later in dbt (staging models).
+One row per job ad, with the ad kept as a JSON string in raw_json; dbt
+parses it. The table is partitioned by load_date and each run overwrites
+only its own day, so reruns don't duplicate. Load job, not streaming
+(load jobs are free).
 
-The table is partitioned by load_date and each run replaces only that day's
-partition, so running the same day twice never creates duplicates.
-
-Uses a BigQuery load job (free), not streaming inserts (paid).
-
-Usage (from the repo root, with the virtual environment active):
-    python load.py                      # today's Himalayas files
-    python load.py --date 2026-12-13    # a past day
-    python load.py --dry-run            # count rows, load nothing
+    python load.py                                  # today, himalayas
+    python load.py --source linkedin --date 2026-12-13
+    python load.py --dry-run                        # just count rows
 """
 
 import argparse
@@ -32,7 +26,6 @@ SOURCES = ["himalayas", "linkedin"]
 
 
 def read_rows(source, load_date):
-    """Turn every job in the day's files into one row (a dict)."""
     day_dir = RAW_DIR / source / load_date.isoformat()
     files = sorted(day_dir.glob("*.json"))
     if not files:
@@ -41,7 +34,7 @@ def read_rows(source, load_date):
     loaded_at = dt.datetime.now(dt.timezone.utc).isoformat()
     rows = []
     for path in files:
-        # 'analytics_engineer_p3' -> keyword 'analytics_engineer', page 3
+        # analytics_engineer_p3.json -> ("analytics_engineer", 3)
         keyword, _, page = path.stem.rpartition("_p")
         data = json.loads(path.read_text(encoding="utf-8"))
         for job in data.get("jobs") or []:
@@ -57,8 +50,7 @@ def read_rows(source, load_date):
 
 
 def load_rows(source, load_date, rows):
-    """Replace the day's partition of raw.{source}_jobs with these rows."""
-    from google.cloud import bigquery  # imported here so --dry-run works without it
+    from google.cloud import bigquery  # here so --dry-run works without the library
 
     client = bigquery.Client.from_service_account_json(
         str(CREDENTIALS_FILE), location=LOCATION
@@ -75,9 +67,9 @@ def load_rows(source, load_date, rows):
     ]
     table = bigquery.Table(table_id, schema=schema)
     table.time_partitioning = bigquery.TimePartitioning(field="load_date")
-    client.create_table(table, exists_ok=True)  # only the first time
+    client.create_table(table, exists_ok=True)
 
-    # 'table$20261213' points at one partition: WRITE_TRUNCATE replaces just that day
+    # table$YYYYMMDD + WRITE_TRUNCATE = replace only that day
     partition_id = f"{table_id}${load_date:%Y%m%d}"
     job_config = bigquery.LoadJobConfig(
         schema=schema,
@@ -88,7 +80,7 @@ def load_rows(source, load_date, rows):
     job = client.load_table_from_file(
         io.BytesIO(ndjson.encode("utf-8")), partition_id, job_config=job_config
     )
-    job.result()  # wait; raises if BigQuery rejected the load
+    job.result()  # raises if the load fails
     return table_id, job.output_rows
 
 

@@ -1,4 +1,4 @@
--- New data jobs per publication week, source and role family.
+-- new data jobs per week (by publish date), source and role family
 
 with jobs as (
 

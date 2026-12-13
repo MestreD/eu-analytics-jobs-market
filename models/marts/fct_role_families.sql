@@ -1,6 +1,5 @@
--- One row per source and role family over the last 90 days of publications:
--- how many jobs, how much remote open to Spain, salaries and top requirements.
--- Answers: which kind of role fits, pays more or offers more remote work.
+-- last 90 days per role family: volume, remote open to Spain,
+-- salary quartiles and the most common skills
 
 with jobs as (
 

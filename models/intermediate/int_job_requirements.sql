@@ -1,5 +1,4 @@
--- One row per job, load day and requirement found in its description.
--- Only jobs with a description can be read.
+-- one row per job, day and skill found in the description
 
 with jobs as (
 
@@ -22,7 +21,7 @@ requirements as (
 
 )
 
--- several patterns can map to the same requirement (Looker, lookml): count it once
+-- distinct: looker and lookml are both "Looker"
 select distinct
     jobs.job_day_id,
     jobs.job_id,

@@ -1,6 +1,5 @@
--- Himalayas and LinkedIn jobs in one table with the same columns,
--- plus the fields the marts need: role family, open to Spain and
--- salary converted to EUR per year.
+-- both sources with the same columns + role family, open to Spain,
+-- seniority and salary in EUR/year
 
 with himalayas as (
 
@@ -20,7 +19,7 @@ with himalayas as (
         employment_type,
         date(published_at) as published_date,
         array_to_string(matched_keywords, ', ') as search_terms,
-        -- strip HTML tags (written as hex codes)
+        -- strip HTML tags
         regexp_replace(description_html, r'\x3c[^\x3e]*\x3e', ' ') as description_text,
         salary_min,
         salary_max,
@@ -41,7 +40,7 @@ linkedin as (
         job_title,
         company_name,
         location,
-        -- alert emails do not say reliably if a job is remote or open to Spain
+        -- the alert emails don't say reliably if a job is remote
         cast(null as bool) as is_remote,
         cast(null as bool) as is_open_to_spain,
         cast(null as string) as seniority,
@@ -85,7 +84,7 @@ salaries as (
 
     select
         unioned.job_day_id,
-        -- midpoint of the published range, converted to EUR and to a full year
+        -- midpoint of the range -> EUR -> per year
         coalesce((unioned.salary_min + unioned.salary_max) / 2, unioned.salary_min, unioned.salary_max)
             * rates.eur_per_unit
             * case unioned.salary_period
@@ -109,7 +108,7 @@ select
         or regexp_contains(lower(coalesce(unioned.seniority, '')), r'senior|director|executive|manager')
         as is_senior,
     round(salaries.salary_eur_annual_raw, 0) as salary_eur_annual_raw,
-    -- keep only believable yearly salaries; the rest are typos or wrong periods
+    -- anything outside 15k-400k is a typo or a wrong period (seen: 3000 USD/year)
     case
         when salaries.salary_eur_annual_raw between 15000 and 400000
             then round(salaries.salary_eur_annual_raw, 0)

@@ -1,13 +1,8 @@
-"""Extract remote job ads from the Himalayas API and store them raw.
+"""Download remote job ads from Himalayas, one JSON file per results page.
 
-For each keyword in config/searches.yml, walk the search results page by
-page and save every API response exactly as received, one JSON file per
-page, under data/raw/himalayas/<YYYY-MM-DD>/.
+Runs every keyword in config/searches.yml and saves the responses untouched
+in data/raw/himalayas/YYYY-MM-DD/. No cleaning here, that's dbt's job.
 
-Nothing is cleaned or filtered here: that happens later in dbt. Keeping the
-raw responses means the whole history can be reprocessed if the models change.
-
-Usage (from the repo root, with the virtual environment active):
     python extract/himalayas.py
     python extract/himalayas.py --keyword dbt --max-pages 2   # quick test
 """
@@ -35,7 +30,7 @@ TIMEOUT_SECONDS = 30
 
 
 def read_env(path):
-    """Read KEY=VALUE lines from a .env file into a dict."""
+    # tiny .env reader, not worth adding python-dotenv for this
     values = {}
     if not path.exists():
         return values
@@ -49,18 +44,17 @@ def read_env(path):
 
 
 def load_config(path):
-    """Return the 'himalayas' section of config/searches.yml."""
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)["himalayas"]
 
 
 def slugify(text):
-    """'analytics engineer' -> 'analytics_engineer' (safe for file names)."""
+    # "power bi" -> "power_bi"
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
 def fetch_page(session, keyword, country, page):
-    """Call the search endpoint once; retry on rate limits and server errors."""
+    # retry on 429 and 5xx, wait a bit longer each time
     params = {"q": keyword, "country": country, "page": page}
     for attempt in range(1, MAX_RETRIES + 1):
         response = session.get(API_URL, params=params, timeout=TIMEOUT_SECONDS)
@@ -76,12 +70,11 @@ def fetch_page(session, keyword, country, page):
 
 
 def extract_keyword(session, keyword, country, max_pages, out_dir):
-    """Save every page of results for one keyword. Returns (pages, jobs)."""
     pages = jobs = 0
     for page in range(1, max_pages + 1):
         data = fetch_page(session, keyword, country, page)
         page_jobs = data.get("jobs") or []
-        if not page_jobs:  # an empty page means there are no more results
+        if not page_jobs:  # stop on an empty page, not a short one (short pages happen)
             break
         out_file = out_dir / f"{slugify(keyword)}_p{page}.json"
         out_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -121,7 +114,7 @@ def main():
             pages, jobs = extract_keyword(session, keyword, country, max_pages, out_dir)
             total_jobs += jobs
             print(f"  {keyword:<32} {pages:>3} pages {jobs:>5} jobs")
-        except Exception as error:  # one failed keyword must not stop the rest
+        except Exception as error:  # keep going with the other keywords
             failed.append(keyword)
             print(f"  {keyword:<32} FAILED: {error}")
 

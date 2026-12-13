@@ -1,19 +1,14 @@
-"""Extract LinkedIn job ads from the private job-search database.
+"""Export LinkedIn ads from my job-alert database (SQLite) to raw JSON.
 
-LinkedIn has no public jobs API. The ads come from a separate private system
-that reads LinkedIn job-alert emails every day and stores them in a SQLite
-file (empleo.db). This script opens that file READ-ONLY, so it can never
-change it, and saves the ads seen recently as raw JSON files under
-data/raw/linkedin/{YYYY-MM-DD}/, in the same shape load.py expects.
+LinkedIn has no jobs API. My job-alert setup already parses the alert emails
+into empleo.db, so this just reads that file (read-only) and writes the ads
+to data/raw/linkedin/YYYY-MM-DD/ in the same format as the Himalayas files.
+Private data: only aggregates go anywhere public.
 
-The data is private: raw files stay on the machine and in BigQuery; only
-aggregated tables are ever published.
+DB path: --db or LINKEDIN_DB_PATH in .env
 
-The path to empleo.db comes from --db or from LINKEDIN_DB_PATH in .env.
-
-Usage (from the repo root, with the virtual environment active):
-    python extract/linkedin.py              # ads seen in the last 7 days
-    python extract/linkedin.py --days 0     # every ad ever stored (backfill)
+    python extract/linkedin.py              # last 7 days
+    python extract/linkedin.py --days 0     # everything (first load)
 """
 
 import argparse
@@ -28,11 +23,11 @@ ENV_FILE = REPO_ROOT / ".env"
 RAW_DIR = REPO_ROOT / "data" / "raw" / "linkedin"
 DEFAULT_DAYS = 7
 JOBS_PER_FILE = 200
-FILE_PREFIX = "linkedin_alerts"  # load.py reads it as the search keyword
+FILE_PREFIX = "linkedin_alerts"  # ends up as search_keyword in BigQuery
 
 
 def read_env(path):
-    """Read KEY=VALUE lines from a .env file into a dict."""
+    # same tiny .env reader as in himalayas.py
     values = {}
     if not path.exists():
         return values
@@ -46,8 +41,7 @@ def read_env(path):
 
 
 def read_jobs(db_path, days):
-    """Return the ads last seen in the last `days` days (all ads if days is 0)."""
-    # mode=ro: SQLite refuses any write, so the job-search system is never touched
+    # mode=ro so this can never write to the alerts DB
     con = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     query = "SELECT * FROM ofertas"
@@ -62,8 +56,8 @@ def read_jobs(db_path, days):
 
 
 def write_files(jobs, out_dir):
-    """Save the ads in files of JOBS_PER_FILE, like the pages of an API."""
-    for old in out_dir.glob(f"{FILE_PREFIX}_p*.json"):  # rerun the same day: start clean
+    # chunks of 200 named like API pages, so load.py treats both sources the same
+    for old in out_dir.glob(f"{FILE_PREFIX}_p*.json"):  # clean up if rerun the same day
         old.unlink()
     files = 0
     for start in range(0, len(jobs), JOBS_PER_FILE):

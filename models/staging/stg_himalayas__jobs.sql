@@ -1,6 +1,5 @@
--- One row per Himalayas job per load day.
--- The same job comes back in several keyword searches on the same day:
--- keep one row and collect the keywords that found it.
+-- one row per job per load day
+-- the same job comes back from several searches, keep one and list the keywords
 
 with source as (
 

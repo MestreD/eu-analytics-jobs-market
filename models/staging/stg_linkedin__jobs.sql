@@ -1,6 +1,5 @@
--- One row per LinkedIn job per load day (private data).
--- Ads come from LinkedIn job-alert emails; column names in the source
--- database are Spanish and are renamed to English here.
+-- one row per job per load day (private data)
+-- the alerts DB uses Spanish column names, renamed here
 
 with source as (
 
@@ -31,7 +30,7 @@ renamed as (
         loaded_at
 
     from source
-    -- a rerun on the same day replaces the partition, but be safe
+    -- shouldn't happen (load.py overwrites the day) but just in case
     qualify row_number() over (
         partition by json_value(raw_json, '$.job_id'), load_date
         order by loaded_at desc
